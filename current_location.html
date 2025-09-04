@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Get Current Location</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 15px 30px;
+            font-size: 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 10px;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        #location {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #e8f5e8;
+            border-radius: 5px;
+            display: none;
+        }
+        .error {
+            background-color: #ffebee;
+            color: #c62828;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📍 Get Current Location</h1>
+        <p>Click the button below to get your current geographical location.</p>
+        
+        <button onclick="getLocation()">Get My Location</button>
+        <button onclick="clearLocation()">Clear</button>
+        
+        <div id="location"></div>
+    </div>
+
+    <script>
+        function getLocation() {
+            const locationDiv = document.getElementById('location');
+            
+            if (navigator.geolocation) {
+                locationDiv.style.display = 'block';
+                locationDiv.innerHTML = '<p>Getting your location...</p>';
+                
+                navigator.geolocation.getCurrentPosition(
+                    function(position) {
+                        const lat = position.coords.latitude;
+                        const lon = position.coords.longitude;
+                        const accuracy = position.coords.accuracy;
+                        
+                        locationDiv.innerHTML = `
+                            <h3>📍 Your Location:</h3>
+                            <p><strong>Latitude:</strong> ${lat.toFixed(6)}</p>
+                            <p><strong>Longitude:</strong> ${lon.toFixed(6)}</p>
+                            <p><strong>Accuracy:</strong> ${accuracy} meters</p>
+                            <p><strong>Google Maps:</strong> <a href="https://www.google.com/maps?q=${lat},${lon}" target="_blank">View on Google Maps</a></p>
+                        `;
+                    },
+                    function(error) {
+                        locationDiv.className = 'error';
+                        let errorMessage = '';
+                        switch(error.code) {
+                            case error.PERMISSION_DENIED:
+                                errorMessage = "Location access denied by user.";
+                                break;
+                            case error.POSITION_UNAVAILABLE:
+                                errorMessage = "Location information is unavailable.";
+                                break;
+                            case error.TIMEOUT:
+                                errorMessage = "Location request timed out.";
+                                break;
+                            default:
+                                errorMessage = "An unknown error occurred.";
+                                break;
+                        }
+                        locationDiv.innerHTML = `<p><strong>Error:</strong> ${errorMessage}</p>`;
+                    }
+                );
+            } else {
+                locationDiv.style.display = 'block';
+                locationDiv.className = 'error';
+                locationDiv.innerHTML = '<p><strong>Error:</strong> Geolocation is not supported by this browser.</p>';
+            }
+        }
+        
+        function clearLocation() {
+            const locationDiv = document.getElementById('location');
+            locationDiv.style.display = 'none';
+            locationDiv.className = '';
+        }
+    </script>
+</body>
+</html>
+
+
